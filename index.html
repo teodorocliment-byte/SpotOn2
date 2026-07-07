@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpotOn — park smarter in Barcelona</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1D1D1F;--gray:#6E6E73;--gray-light:#F5F5F7;--line:rgba(0,0,0,0.08);
+    --red:#E63946;--red-dim:#C42B38;--dark:#0B0B0C;
+    --blue-edge:#D4E7F7;--pink-edge:#FBDDE1;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',-apple-system,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;line-height:1.6;}
+  a{color:inherit;text-decoration:none;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+  .wrap{max-width:1140px;margin:0 auto;padding:0 32px;}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+  @media(prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none;}}
+
+  /* coverage banner */
+  .banner{background:var(--ink);color:#fff;text-align:center;font-size:13px;padding:9px 16px;font-weight:500;letter-spacing:0.01em;}
+  .banner b{color:#fff;}
+  .banner .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#4ADE80;margin-right:7px;vertical-align:middle;}
+
+  /* nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,0.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;}
+  .logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-0.01em;}
+  .logo svg{width:13px;height:16px;}
+  .navlinks{display:flex;gap:30px;font-size:13.5px;color:var(--ink);}
+  .navlinks a{color:var(--gray);transition:color .15s;}
+  .navlinks a:hover,.navlinks a.active{color:var(--ink);}
+  @media(max-width:720px){.navlinks{display:none;}}
+  .nav-cta{background:var(--ink);color:#fff;padding:8px 17px;border-radius:100px;font-size:13.5px;font-weight:500;}
+  .nav-cta:hover{background:var(--red);}
+
+  /* hero */
+  .hero{position:relative;padding:88px 0 40px;text-align:center;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;z-index:0;
+    background:radial-gradient(70% 60% at 15% 0%, var(--blue-edge), transparent 60%),
+               radial-gradient(70% 60% at 85% 0%, var(--pink-edge), transparent 60%);
+    opacity:0.7;}
+  .hero .wrap{position:relative;z-index:1;}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--red);background:rgba(230,57,70,0.09);padding:6px 15px;border-radius:100px;margin-bottom:22px;}
+  .pill svg{width:12px;height:15px;}
+  .hero h1{font-size:66px;line-height:1.02;letter-spacing:-0.03em;font-weight:800;}
+  @media(max-width:720px){.hero h1{font-size:40px;}}
+  .hero .lead{font-size:20px;color:var(--gray);max-width:500px;margin:20px auto 30px;}
+  .hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;}
+  .btn-dark{background:var(--ink);color:#fff;padding:13px 26px;border-radius:100px;font-size:15px;font-weight:500;}
+  .btn-dark:hover{background:var(--red);}
+  .btn-outline{border:1px solid var(--line);padding:13px 26px;border-radius:100px;font-size:15px;font-weight:500;}
+  .btn-outline:hover{border-color:var(--ink);}
+  .hero-note{font-size:12.5px;color:var(--gray);margin-top:6px;}
+
+  /* phone */
+  .phone{width:280px;aspect-ratio:9/19.3;border-radius:44px;background:#111214;padding:9px;box-shadow:0 40px 80px rgba(0,0,0,0.20);margin:44px auto 0;position:relative;}
+  .phone-screen{width:100%;height:100%;border-radius:36px;background:#fff;overflow:hidden;position:relative;}
+  .notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:82px;height:21px;background:#111214;border-radius:13px;z-index:5;}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:15px 22px 0;font-size:13px;font-weight:600;}
+  .sb-batt{width:15px;height:9px;border:1px solid var(--ink);border-radius:2px;}
+  .search-pill{margin:15px 18px 0;background:var(--gray-light);border-radius:12px;padding:10px 14px;font-size:12.5px;color:var(--gray);display:flex;align-items:center;gap:8px;}
+  .search-pill .ico{width:12px;height:12px;border:1.5px solid var(--gray);border-radius:50%;position:relative;flex-shrink:0;}
+  .search-pill .ico::after{content:'';position:absolute;width:5px;height:1.5px;background:var(--gray);bottom:-3px;right:-3px;transform:rotate(45deg);}
+  .map-area{position:relative;margin-top:13px;height:calc(100% - 150px);overflow:hidden;
+    background:linear-gradient(90deg, rgba(0,0,0,0.045) 1px, transparent 1px) 0 0/26px 26px,
+               linear-gradient(0deg, rgba(0,0,0,0.045) 1px, transparent 1px) 0 0/26px 26px,#FAFAFA;}
+  .pin-main{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%);width:30px;height:38px;z-index:3;}
+  .pin-ring{position:absolute;top:44%;left:50%;transform:translate(-50%,-42%);width:60px;height:60px;border-radius:50%;background:rgba(230,57,70,0.18);animation:ring 2.2s ease-out infinite;}
+  @keyframes ring{0%{transform:translate(-50%,-42%) scale(0.4);opacity:.9;}100%{transform:translate(-50%,-42%) scale(1.4);opacity:0;}}
+  .pin-sm{position:absolute;width:9px;height:9px;background:var(--ink);border-radius:50% 50% 50% 0;transform:rotate(-45deg);opacity:0.32;}
+  .pin-sm.p1{top:27%;left:25%;}.pin-sm.p2{top:63%;left:71%;}.pin-sm.p3{top:22%;left:69%;}
+  .float-card{position:absolute;left:14px;right:14px;bottom:16px;background:#fff;border-radius:16px;padding:13px 16px;box-shadow:0 10px 30px rgba(0,0,0,0.13);z-index:4;}
+  .float-card .addr{font-size:13.5px;font-weight:600;margin-bottom:2px;}
+  .float-card .meta{font-size:11.5px;color:var(--gray);margin-bottom:10px;}
+  .float-card .go{background:var(--red);color:#fff;text-align:center;font-size:12.5px;font-weight:600;padding:9px;border-radius:9px;}
+
+  /* generic section */
+  .section{padding:96px 0;}
+  .kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:0.08em;color:var(--red);text-transform:uppercase;margin-bottom:14px;}
+  h2.big{font-size:42px;letter-spacing:-0.02em;font-weight:800;line-height:1.1;}
+  @media(max-width:720px){h2.big{font-size:30px;}}
+
+  /* coverage / eixample */
+  .coverage{background:var(--gray-light);}
+  .cov-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;}
+  @media(max-width:860px){.cov-grid{grid-template-columns:1fr;}}
+  .cov-copy p{font-size:17px;color:var(--gray);margin-top:16px;max-width:440px;}
+  .hoods{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;}
+  .hoods span{font-size:13px;background:#fff;border:1px solid var(--line);padding:6px 13px;border-radius:100px;}
+  .hoods .soon{color:var(--gray);border-style:dashed;}
+  .eixample{aspect-ratio:1/1;background:#fff;border:1px solid var(--line);border-radius:20px;position:relative;overflow:hidden;}
+  .eixample svg{width:100%;height:100%;display:block;}
+
+  /* features */
+  .feature{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;}
+  @media(max-width:860px){.feature{grid-template-columns:1fr;text-align:center;}}
+  .feature.rev .fcopy{order:2;}
+  @media(max-width:860px){.feature.rev .fcopy{order:0;}}
+  .feature h3{font-size:34px;letter-spacing:-0.02em;font-weight:800;line-height:1.1;margin-bottom:14px;}
+  @media(max-width:720px){.feature h3{font-size:26px;}}
+  .feature p{font-size:17px;color:var(--gray);max-width:400px;}
+  @media(max-width:860px){.feature p{margin:0 auto;}}
+  .section-dark{background:var(--dark);color:#fff;}
+  .section-dark p{color:rgba(255,255,255,0.6);}
+  .list-card{background:#fff;border-radius:14px;padding:12px 14px;margin:0 14px 10px;box-shadow:0 6px 18px rgba(0,0,0,0.08);}
+  .list-card.best{border:1.5px solid var(--red);}
+  .list-card .badge{display:inline-block;font-size:10px;font-weight:700;color:var(--red);background:rgba(230,57,70,0.08);padding:3px 8px;border-radius:100px;margin-bottom:6px;}
+  .list-card .addr{font-size:13px;font-weight:600;margin-bottom:2px;}
+  .list-card .meta{font-size:11px;color:var(--gray);}
+  .resv-wrap{padding:26px 20px 0;text-align:center;}
+  .resv-badge{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:var(--red);padding:5px 12px;border-radius:100px;margin-bottom:18px;}
+  .resv-timer{font-size:44px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px;}
+  .resv-sub{font-size:12px;color:var(--gray);margin-bottom:22px;}
+  .resv-thumb{height:100px;border-radius:14px;margin-bottom:18px;position:relative;
+    background:linear-gradient(90deg, rgba(0,0,0,0.05) 1px, transparent 1px) 0 0/20px 20px,
+              linear-gradient(0deg, rgba(0,0,0,0.05) 1px, transparent 1px) 0 0/20px 20px,#FAFAFA;}
+  .resv-thumb .dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-45deg);width:14px;height:14px;background:var(--red);border-radius:50% 50% 50% 0;}
+  .resv-btn{background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:12px;border-radius:12px;}
+
+  /* how it works */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:44px;}
+  @media(max-width:800px){.steps{grid-template-columns:1fr;}}
+  .step{background:#fff;padding:32px 28px;}
+  .step .n{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--red);margin-bottom:16px;display:block;}
+  .step h4{font-size:18px;margin-bottom:8px;}
+  .step p{font-size:14px;color:var(--gray);}
+
+  /* honesty callout */
+  .honest{border:1px solid var(--line);border-radius:16px;padding:26px 30px;display:flex;gap:18px;align-items:flex-start;margin-top:44px;background:var(--gray-light);}
+  .honest .mk{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;font-size:15px;}
+  .honest h4{font-size:16px;margin-bottom:5px;}
+  .honest p{font-size:14px;color:var(--gray);}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);max-width:800px;margin:44px auto 0;border-radius:14px;overflow:hidden;}
+  @media(max-width:700px){.stats{grid-template-columns:1fr;}}
+  .stat{background:#fff;padding:30px 20px;text-align:center;}
+  .stat .n{font-size:32px;font-weight:800;letter-spacing:-0.02em;}
+  .stat .l{font-size:12.5px;color:var(--gray);margin-top:6px;}
+  .stats.s4{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:800px){.stats.s4{grid-template-columns:repeat(2,1fr);}}
+  .src-note{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gray);text-align:center;margin-top:20px;}
+  .lead-sub{font-size:17px;color:var(--gray);margin-top:14px;max-width:520px;}
+
+  /* download */
+  .download{text-align:center;position:relative;overflow:hidden;}
+  .download::before{content:'';position:absolute;inset:0;background:radial-gradient(60% 100% at 50% 0%, var(--pink-edge), transparent 60%);opacity:0.6;}
+  .download .wrap{position:relative;}
+  .download h2{font-size:46px;font-weight:800;letter-spacing:-0.02em;margin-bottom:14px;}
+  @media(max-width:720px){.download h2{font-size:30px;}}
+  .download p{font-size:17px;color:var(--gray);margin-bottom:34px;}
+  .store-badges{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .store-badge{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:12px 22px;border-radius:12px;}
+  .store-badge:hover{background:var(--red);}
+  .store-badge svg{width:20px;height:20px;}
+  .store-badge small{display:block;font-size:10px;color:rgba(255,255,255,0.7);}
+  .store-badge strong{font-size:14.5px;font-weight:600;}
+
+  /* footer */
+  footer{border-top:1px solid var(--line);background:var(--gray-light);padding:44px 0 32px;}
+  footer .frow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px;margin-bottom:28px;}
+  footer .flogo{font-weight:800;font-size:16px;display:flex;align-items:center;gap:8px;}
+  footer .flogo svg{width:12px;height:15px;}
+  footer .fcols{display:flex;gap:56px;flex-wrap:wrap;}
+  footer .fcol h5{font-size:12px;text-transform:uppercase;letter-spacing:0.06em;color:var(--gray);margin-bottom:12px;}
+  footer .fcol a{display:block;font-size:13.5px;color:var(--ink);margin-bottom:8px;}
+  footer .fcol a:hover{color:var(--red);}
+  footer .fbase{border-top:1px solid var(--line);padding-top:20px;font-size:12px;color:var(--gray);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+  :focus-visible{outline:2px solid var(--red);outline-offset:3px;}
+</style>
+</head>
+<body>
+
+<div class="banner"><span class="dot"></span> <b>Live in Barcelona.</b> One city, done properly — more coming later.</div>
+
+<nav>
+  <div class="wrap">
+    <a href="spoton-app.html" class="logo"><svg viewBox="0 0 24 30" fill="none"><path d="M12 0C6.5 0 2 4.3 2 9.6C2 16.5 12 30 12 30C12 30 22 16.5 22 9.6C22 4.3 17.5 0 12 0Z" fill="#E63946"/><circle cx="12" cy="9.6" r="3.4" fill="#fff"/></svg>SpotOn</a>
+    <div class="navlinks">
+      <a href="spoton-app.html" class="active">Home</a>
+      <a href="#how">How it works</a>
+      <a href="#coverage">Coverage</a>
+      <a href="spoton-about.html">About</a>
+    </div>
+    <a href="#download" class="nav-cta">Get the app</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="pill"><svg viewBox="0 0 24 30" fill="none"><path d="M12 0C6.5 0 2 4.3 2 9.6C2 16.5 12 30 12 30C12 30 22 16.5 22 9.6C22 4.3 17.5 0 12 0Z" fill="#E63946"/><circle cx="12" cy="9.6" r="3.4" fill="#fff"/></svg> Made for Barcelona</span>
+    <h1>Stop circling.<br>Start parking.</h1>
+    <p class="lead">SpotOn shows you open parking near where you're going in Barcelona — and lets you reserve it before you arrive.</p>
+    <div class="hero-actions">
+      <a href="#download" class="btn-dark">Get the app</a>
+      <a href="#how" class="btn-outline">How it works</a>
+    </div>
+    <p class="hero-note">Free to download · Currently Barcelona only</p>
+    <p class="hero-note" style="color:var(--red);font-weight:600;margin-top:2px;">64% of Barcelona drivers just circle until they find a spot. We fixed that.</p>
+
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="statusbar"><span>9:41</span><span class="sb-batt"></span></div>
+        <div class="search-pill"><span class="ico"></span> Parking near Passeig de Gràcia</div>
+        <div class="map-area">
+          <div class="pin-sm p1"></div><div class="pin-sm p2"></div><div class="pin-sm p3"></div>
+          <div class="pin-ring"></div>
+          <div class="pin-main"><svg viewBox="0 0 30 38" fill="none"><path d="M15,0C6.7,0 0,6.6 0,14.7C0,25.3 15,38 15,38C15,38 30,25.3 30,14.7C30,6.6 23.3,0 15,0Z" fill="#E63946"/><circle cx="15" cy="14.7" r="5" fill="#fff"/></svg></div>
+          <div class="float-card">
+            <div class="addr">Carrer d'Aragó 214</div>
+            <div class="meta">2 min walk · €1.45/hr · likely open</div>
+            <div class="go">Navigate</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- COVERAGE -->
+<section class="section coverage" id="coverage">
+  <div class="wrap cov-grid">
+    <div class="cov-copy reveal">
+      <div class="kicker">Coverage</div>
+      <h2 class="big">One city. Covered properly.</h2>
+      <p>We'd rather do Barcelona really well than half-cover a dozen cities. SpotOn is live across the central districts today, and we're adding neighbourhoods block by block.</p>
+      <div class="hoods">
+        <span>Eixample</span>
+        <span>Gràcia</span>
+        <span>Sant Martí</span>
+        <span>Sants-Montjuïc</span>
+        <span>Ciutat Vella</span>
+        <span class="soon">Les Corts · soon</span>
+        <span class="soon">Sarrià · soon</span>
+      </div>
+    </div>
+    <div class="eixample reveal" aria-hidden="true">
+      <svg viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="300" fill="#fff"/>
+        <g stroke="#E4E4E8" stroke-width="2">
+          <!-- Eixample-style chamfered block grid -->
+          <g id="blocks"></g>
+        </g>
+        <script type="application/octet-stream"></script>
+        <!-- draw grid via repeated rects with cut corners -->
+        <g fill="#F2F3F5" stroke="#E1E1E6" stroke-width="1.5">
+          <!-- generated block pattern -->
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE 1 -->
+<section class="section" id="features">
+  <div class="wrap feature reveal">
+    <div class="phone" style="transform:scale(0.9);">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="statusbar"><span>9:41</span><span class="sb-batt"></span></div>
+        <div class="search-pill"><span class="ico"></span> Carrer de Balmes</div>
+        <div style="padding-top:14px;">
+          <div class="list-card best"><span class="badge">BEST MATCH</span><div class="addr">Carrer de Balmes 88</div><div class="meta">1 min walk · €1.20/hr · likely open</div></div>
+          <div class="list-card"><div class="addr">Carrer de Muntaner 45</div><div class="meta">4 min walk · €0.90/hr</div></div>
+          <div class="list-card"><div class="addr">Rambla de Catalunya 12</div><div class="meta">6 min walk · €1.80/hr</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="fcopy">
+      <h3>See every open spot.<br>Before you turn the corner.</h3>
+      <p>A live, ranked list of parking near your destination — sorted by walk time, price, and how likely each spot is to still be free when you arrive.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURE 2 -->
+<section class="section section-dark">
+  <div class="wrap feature rev reveal">
+    <div class="fcopy">
+      <h3>Reserve it.<br>It's yours.</h3>
+      <p>Hold a spot for five minutes while you drive over. No circling back, no losing it to the car behind you.</p>
+    </div>
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="phone-screen">
+        <div class="statusbar"><span>9:41</span><span class="sb-batt"></span></div>
+        <div class="resv-wrap">
+          <span class="resv-badge">RESERVED</span>
+          <div class="resv-timer">04:58</div>
+          <div class="resv-sub">Carrer de Balmes 88</div>
+          <div class="resv-thumb"><div class="dot"></div></div>
+          <div class="resv-btn">Start navigation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="section" id="how">
+  <div class="wrap">
+    <div class="reveal" style="max-width:560px;">
+      <div class="kicker">How it works</div>
+      <h2 class="big">Live street data, not guesswork.</h2>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><span class="n">01</span><h4>We read the street</h4><p>Curb sensors and a network of local drivers feed live occupancy data from Barcelona's streets, block by block.</p></div>
+      <div class="step"><span class="n">02</span><h4>We predict turnover</h4><p>Our model learns each street's rhythm — when spots free up, how fast they fill — to show what will be open when you arrive.</p></div>
+      <div class="step"><span class="n">03</span><h4>You get one pin</h4><p>Instead of a wall of options, SpotOn points you to the best open spot and navigates you straight to it.</p></div>
+    </div>
+
+    <div class="honest reveal">
+      <div class="mk">i</div>
+      <div>
+        <h4>We only cover Barcelona — on purpose.</h4>
+        <p>Real-time parking only works when the data on the ground is dense and accurate. Rather than spread thin across many cities with unreliable coverage, we're building Barcelona properly first. If a street isn't covered yet, the app tells you honestly instead of guessing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SURVEY STATS -->
+<section class="section coverage">
+  <div class="wrap">
+    <div class="reveal" style="max-width:600px;">
+      <div class="kicker">The problem, in numbers</div>
+      <h2 class="big">Barcelona drivers are stuck circling.</h2>
+      <p class="lead-sub">We asked Barcelona drivers about their parking habits. The pattern was hard to miss — and nobody has a real tool for it yet.</p>
+    </div>
+    <div class="stats s4 reveal">
+      <div class="stat"><div class="n">64%</div><div class="l">just drive around until they find a spot — no real tool today</div></div>
+      <div class="stat"><div class="n">56%</div><div class="l">spend 10+ minutes hunting for parking on a busy trip</div></div>
+      <div class="stat"><div class="n">56%</div><div class="l">call parking frustrating or a major weekly problem</div></div>
+      <div class="stat"><div class="n">80%</div><div class="l">would pay for an app that reliably shows an open spot</div></div>
+    </div>
+    <div class="src-note reveal">Source: SpotOn survey of 25 Barcelona drivers, 2026</div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section class="section download" id="download">
+  <div class="wrap">
+    <h2 class="reveal">Get SpotOn for Barcelona.</h2>
+    <p class="reveal">Free to download. Live across central Barcelona today.</p>
+    <div class="store-badges reveal">
+      <a href="#" class="store-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5z" stroke="#fff" stroke-width="1.4"/></svg><span><small>Download on the</small><strong>App Store</strong></span></a>
+      <a href="#" class="store-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3l18 9-18 9V3z" stroke="#fff" stroke-width="1.4"/></svg><span><small>Get it on</small><strong>Google Play</strong></span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="frow">
+      <div>
+        <div class="flogo"><svg viewBox="0 0 24 30" fill="none"><path d="M12 0C6.5 0 2 4.3 2 9.6C2 16.5 12 30 12 30C12 30 22 16.5 22 9.6C22 4.3 17.5 0 12 0Z" fill="#E63946"/><circle cx="12" cy="9.6" r="3.4" fill="#fff"/></svg>SpotOn</div>
+        <p style="font-size:13px;color:var(--gray);margin-top:10px;max-width:240px;">Real-time parking for Barcelona. Find your spot.</p>
+      </div>
+      <div class="fcols">
+        <div class="fcol"><h5>Product</h5><a href="#how">How it works</a><a href="#coverage">Coverage</a><a href="#download">Get the app</a></div>
+        <div class="fcol"><h5>Company</h5><a href="spoton-about.html">About us</a><a href="spoton-about.html#team">Team</a><a href="spoton-about.html#contact">Contact</a></div>
+        <div class="fcol"><h5>Legal</h5><a href="#">Privacy</a><a href="#">Terms</a></div>
+      </div>
+    </div>
+    <div class="fbase"><span>© 2026 SpotOn · Barcelona, Spain</span><span>Made in Barcelona 📍</span></div>
+  </div>
+</footer>
+
+<script>
+  const io = new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:0.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+  // build Eixample-style chamfered block grid
+  const svg = document.querySelector('.eixample svg');
+  if(svg){
+    const ns="http://www.w3.org/2000/svg";
+    const gap=6, size=44, step=size+gap, chamf=10, start=14;
+    let openBlock=null;
+    for(let r=0;r<5;r++){for(let c=0;c<5;c++){
+      const x=start+c*step, y=start+r*step;
+      const p=document.createElementNS(ns,"path");
+      p.setAttribute("d",`M${x+chamf},${y} H${x+size-chamf} L${x+size},${y+chamf} V${y+size-chamf} L${x+size-chamf},${y+size} H${x+chamf} L${x},${y+size-chamf} V${y+chamf} Z`);
+      p.setAttribute("fill","#F2F3F5");
+      p.setAttribute("stroke","#E1E1E6");
+      p.setAttribute("stroke-width","1.5");
+      svg.appendChild(p);
+      if(r===2&&c===2) openBlock={x:x+size/2,y:y+size/2};
+    }}
+    if(openBlock){
+      const pin=document.createElementNS(ns,"path");
+      const px=openBlock.x, py=openBlock.y-8;
+      pin.setAttribute("d",`M${px},${py-14}C${px-8},${py-14} ${px-14},${py-8} ${px-14},${py-1}C${px-14},${py+9} ${px},${py+22} ${px},${py+22}C${px},${py+22} ${px+14},${py+9} ${px+14},${py-1}C${px+14},${py-8} ${px+8},${py-14} ${px},${py-14}Z`);
+      pin.setAttribute("fill","#E63946");
+      svg.appendChild(pin);
+      const dot=document.createElementNS(ns,"circle");
+      dot.setAttribute("cx",px);dot.setAttribute("cy",py-1);dot.setAttribute("r","4.5");dot.setAttribute("fill","#fff");
+      svg.appendChild(dot);
+    }
+  }
+</script>
+</body>
+</html>
